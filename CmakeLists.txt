@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(LTSweet LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_executable(LTSweet
+    src/main.cpp
+    src/ltsweet.cpp
+    src/ltsweet.h
+    src/grid.cpp
+    src/grid.h
+    src/camera.cpp
+    src/camera.h
+    src/component.cpp
+    src/component.h
+    src/resistor.cpp
+    src/resistor.h
+)
+target_include_directories(LTSweet PRIVATE
+    "${CMAKE_SOURCE_DIR}/SDL3/include"
+)
+
+target_link_directories(LTSweet PRIVATE
+    "${CMAKE_SOURCE_DIR}/SDL3/lib"
+)
+
+target_link_libraries(LTSweet PRIVATE
+    SDL3
+)
