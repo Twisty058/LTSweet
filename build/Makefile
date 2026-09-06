@@ -152,6 +152,30 @@ src/camera.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\LTSweet.dir\build.make CMakeFiles/LTSweet.dir/src/camera.cpp.s
 .PHONY : src/camera.cpp.s
 
+src/capacitor.obj: src/capacitor.cpp.obj
+.PHONY : src/capacitor.obj
+
+# target to build an object file
+src/capacitor.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\LTSweet.dir\build.make CMakeFiles/LTSweet.dir/src/capacitor.cpp.obj
+.PHONY : src/capacitor.cpp.obj
+
+src/capacitor.i: src/capacitor.cpp.i
+.PHONY : src/capacitor.i
+
+# target to preprocess a source file
+src/capacitor.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\LTSweet.dir\build.make CMakeFiles/LTSweet.dir/src/capacitor.cpp.i
+.PHONY : src/capacitor.cpp.i
+
+src/capacitor.s: src/capacitor.cpp.s
+.PHONY : src/capacitor.s
+
+# target to generate assembly for a file
+src/capacitor.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\LTSweet.dir\build.make CMakeFiles/LTSweet.dir/src/capacitor.cpp.s
+.PHONY : src/capacitor.cpp.s
+
 src/component.obj: src/component.cpp.obj
 .PHONY : src/component.obj
 
@@ -284,6 +308,9 @@ help:
 	@echo ... src/camera.obj
 	@echo ... src/camera.i
 	@echo ... src/camera.s
+	@echo ... src/capacitor.obj
+	@echo ... src/capacitor.i
+	@echo ... src/capacitor.s
 	@echo ... src/component.obj
 	@echo ... src/component.i
 	@echo ... src/component.s

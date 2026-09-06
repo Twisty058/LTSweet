@@ -1,6 +1,8 @@
 file(REMOVE_RECURSE
   "CMakeFiles/LTSweet.dir/src/camera.cpp.obj"
   "CMakeFiles/LTSweet.dir/src/camera.cpp.obj.d"
+  "CMakeFiles/LTSweet.dir/src/capacitor.cpp.obj"
+  "CMakeFiles/LTSweet.dir/src/capacitor.cpp.obj.d"
   "CMakeFiles/LTSweet.dir/src/component.cpp.obj"
   "CMakeFiles/LTSweet.dir/src/component.cpp.obj.d"
   "CMakeFiles/LTSweet.dir/src/grid.cpp.obj"

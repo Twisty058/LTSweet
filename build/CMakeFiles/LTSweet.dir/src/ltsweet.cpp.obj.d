@@ -338,6 +338,7 @@ CMakeFiles/LTSweet.dir/src/ltsweet.cpp.obj: \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/16.1.0/include/c++/bits/charconv.h \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/16.1.0/include/c++/bits/basic_string.tcc \
  C:\Users\ApplePlus\Desktop\ltsweet\src\resistor.h \
+ C:\Users\ApplePlus\Desktop\ltsweet\src\capacitor.h \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/16.1.0/include/c++/iostream \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/16.1.0/include/c++/ostream \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/16.1.0/include/c++/bits/ostream.h \
