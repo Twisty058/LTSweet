@@ -1,3 +1,0 @@
-C:/Users/ApplePlus/Desktop/ltsweet/build/CMakeFiles/LTSweet.dir
-C:/Users/ApplePlus/Desktop/ltsweet/build/CMakeFiles/edit_cache.dir
-C:/Users/ApplePlus/Desktop/ltsweet/build/CMakeFiles/rebuild_cache.dir

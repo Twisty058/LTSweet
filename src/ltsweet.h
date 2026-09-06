@@ -8,6 +8,8 @@
 #include "camera.h"
 #include "component.h"
 #include "resistor.h"
+#include "capacitor.h"
+
 
 class LTSweet
 {

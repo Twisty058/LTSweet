@@ -48,7 +48,10 @@ bool LTSweet::init()
     
     auto r2 = std::make_unique<Resistor>("R2", 150.0f, 100.0f, 2200.0);
     r2->rotateClockwise(); // Test rotation (90 degrees)
+    // Im gonna see if the capacitor i added works
+    auto c1=std::make_unique<Capacitor>("C1", 300.0f, 200.0f, 2200.0);
 
+    components.push_back(std::move(c1));
     components.push_back(std::move(r1));
     components.push_back(std::move(r2));
 

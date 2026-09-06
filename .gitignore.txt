@@ -1,0 +1,12 @@
+# Ignore build directory and binary outputs
+build/
+bin/
+*.obj
+*.exe
+*.o
+*.a
+*.lib
+
+# Ignore IDE specific files if any
+.vscode/
+.idea/

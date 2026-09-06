@@ -17,6 +17,8 @@ add_executable(LTSweet
     src/component.h
     src/resistor.cpp
     src/resistor.h
+    src/capacitor.h
+    src/capacitor.cpp
 )
 target_include_directories(LTSweet PRIVATE
     "${CMAKE_SOURCE_DIR}/SDL3/include"
