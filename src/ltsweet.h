@@ -9,7 +9,7 @@
 #include "component.h"
 #include "resistor.h"
 #include "capacitor.h"
-
+#include "wire.h" // <--- Include wire header
 
 class LTSweet
 {
@@ -21,17 +21,10 @@ public:
     void run();
 
 private:
-    
     void processEvents();
     void update();
     void render();
     void cleanup();
-    // Add to src/ltsweet.h private section:
-
-    Component* selectedComponent = nullptr;
-    bool isDraggingComponent = false;
-    float dragOffsetX = 0.0f;
-    float dragOffsetY = 0.0f;
 
     bool running;
 
@@ -41,8 +34,18 @@ private:
     Grid grid;
     Camera camera;
 
-    // Component container
+    // Component handling
     std::vector<std::unique_ptr<Component>> components;
+    Component* selectedComponent = nullptr;
+    bool isDraggingComponent = false;
+    float dragOffsetX = 0.0f;
+    float dragOffsetY = 0.0f;
+
+    // Wire handling
+    std::vector<Wire> wires;
+    bool isDrawingWire = false;
+    bool isWireStartSet = false;
+    Wire currentWire;
 };
 
 #endif // LTSWEET_H

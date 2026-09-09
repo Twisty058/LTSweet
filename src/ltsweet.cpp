@@ -43,17 +43,12 @@ bool LTSweet::init()
         return false;
     }
 
-    // Add test components to the world canvas
+    // Add test components
     auto r1 = std::make_unique<Resistor>("R1", 0.0f, 0.0f, 1000.0);
-    
-    auto r2 = std::make_unique<Resistor>("R2", 150.0f, 100.0f, 2200.0);
-    r2->rotateClockwise(); // Test rotation (90 degrees)
-    // Im gonna see if the capacitor i added works
-    auto c1=std::make_unique<Capacitor>("C1", 300.0f, 200.0f, 2200.0);
+    auto c1 = std::make_unique<Capacitor>("C1", 200.0f, 0.0f, 1e-6);
 
-    components.push_back(std::move(c1));
     components.push_back(std::move(r1));
-    components.push_back(std::move(r2));
+    components.push_back(std::move(c1));
 
     running = true;
     return true;
@@ -68,6 +63,7 @@ void LTSweet::run()
         render();
     }
 }
+
 void LTSweet::processEvents()
 {
     SDL_Event event;
@@ -78,43 +74,80 @@ void LTSweet::processEvents()
         {
             running = false;
         }
-        // Key down events (e.g., 'R' for rotate)
         else if (event.type == SDL_EVENT_KEY_DOWN)
         {
             if (event.key.key == SDLK_ESCAPE)
             {
-                running = false;
+                // Cancel wire placement or quit
+                if (isDrawingWire)
+                {
+                    isDrawingWire = false;
+                    isWireStartSet = false;
+                }
+                else
+                {
+                    running = false;
+                }
             }
             else if (event.key.key == SDLK_R)
             {
-                // Rotate currently selected component
                 if (selectedComponent != nullptr)
                 {
                     selectedComponent->rotateClockwise();
                 }
             }
+            else if (event.key.key == SDLK_W)
+            {
+                // Toggle wire mode
+                isDrawingWire = !isDrawingWire;
+                isWireStartSet = false;
+                std::cout << "Wire Mode: " << (isDrawingWire ? "ON" : "OFF") << std::endl;
+            }
         }
-        // Mouse Button Down
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
         {
             float mouseX = event.button.x;
             float mouseY = event.button.y;
 
-            // Left Click -> Select / Drag Component
             if (event.button.button == SDL_BUTTON_LEFT)
             {
                 float worldX, worldY;
                 camera.screenToWorld(mouseX, mouseY, worldX, worldY);
 
+                float gridSpacing = grid.getSpacing();
+                float snappedX = std::round(worldX / gridSpacing) * gridSpacing;
+                float snappedY = std::round(worldY / gridSpacing) * gridSpacing;
+
+                // --- Wire Mode Branch ---
+                if (isDrawingWire)
+                {
+                    if (!isWireStartSet)
+                    {
+                        // 1st Click: Lock in wire start point
+                        currentWire.setStart(snappedX, snappedY);
+                        currentWire.setEnd(snappedX, snappedY);
+                        isWireStartSet = true;
+                    }
+                    else
+                    {
+                        // 2nd Click: Place the wire!
+                        currentWire.setEnd(snappedX, snappedY);
+                        wires.push_back(currentWire);
+
+                        // Chain wire drawing: new start is the end of previous wire
+                        currentWire.setStart(snappedX, snappedY);
+                    }
+                    continue;
+                }
+
+                // --- Component Dragging / Selection Branch ---
                 Component* hit = nullptr;
-                // Deselect current
                 if (selectedComponent)
                 {
                     selectedComponent->setSelected(false);
                     selectedComponent = nullptr;
                 }
 
-                // Check hit testing in reverse render order (top-most first)
                 for (auto it = components.rbegin(); it != components.rend(); ++it)
                 {
                     if ((*it)->containsPoint(worldX, worldY))
@@ -134,17 +167,22 @@ void LTSweet::processEvents()
                 }
                 else
                 {
-                    // Left click on empty space -> Pan camera
                     camera.startPan(mouseX, mouseY);
                 }
             }
-            // Right Click or Middle Click -> Always Pan Camera
             else if (event.button.button == SDL_BUTTON_RIGHT || event.button.button == SDL_BUTTON_MIDDLE)
             {
-                camera.startPan(mouseX, mouseY);
+                // Right click cancels active wire drawing
+                if (isDrawingWire && isWireStartSet)
+                {
+                    isWireStartSet = false;
+                }
+                else
+                {
+                    camera.startPan(mouseX, mouseY);
+                }
             }
         }
-        // Mouse Button Up
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
             if (event.button.button == SDL_BUTTON_LEFT)
@@ -153,19 +191,28 @@ void LTSweet::processEvents()
             }
             camera.endPan();
         }
-        // Mouse Motion
         else if (event.type == SDL_EVENT_MOUSE_MOTION)
         {
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
 
-            if (isDraggingComponent && selectedComponent != nullptr)
+            if (isDrawingWire && isWireStartSet)
             {
                 float worldX, worldY;
                 camera.screenToWorld(mouseX, mouseY, worldX, worldY);
 
-                // Grid Snapping (snap component origin to 25-unit grid steps)
-                float gridSpacing = grid.getSpacing(); // Make sure getSpacing() returns float
+                float gridSpacing = grid.getSpacing();
+                float snappedX = std::round(worldX / gridSpacing) * gridSpacing;
+                float snappedY = std::round(worldY / gridSpacing) * gridSpacing;
+
+                currentWire.setEnd(snappedX, snappedY);
+            }
+            else if (isDraggingComponent && selectedComponent != nullptr)
+            {
+                float worldX, worldY;
+                camera.screenToWorld(mouseX, mouseY, worldX, worldY);
+
+                float gridSpacing = grid.getSpacing();
                 float targetX = worldX - dragOffsetX;
                 float targetY = worldY - dragOffsetY;
 
@@ -179,7 +226,6 @@ void LTSweet::processEvents()
                 camera.updatePan(mouseX, mouseY);
             }
         }
-        // Mouse Wheel Zooming
         else if (event.type == SDL_EVENT_MOUSE_WHEEL)
         {
             float mouseX, mouseY;
@@ -188,6 +234,7 @@ void LTSweet::processEvents()
         }
     }
 }
+
 void LTSweet::update()
 {
 }
@@ -198,10 +245,22 @@ void LTSweet::render()
     int height = 0;
     SDL_GetWindowSize(window, &width, &height);
 
-    // 1. Draw Grid Background
+    // 1. Draw Background Grid
     grid.render(renderer, width, height, camera);
 
-    // 2. Draw Circuit Components
+    // 2. Draw Permanent Wires
+    for (const auto& wire : wires)
+    {
+        wire.render(renderer, camera);
+    }
+
+    // 3. Draw Preview Wire (if currently routing a wire)
+    if (isDrawingWire && isWireStartSet)
+    {
+        currentWire.render(renderer, camera);
+    }
+
+    // 4. Draw Components
     for (const auto& comp : components)
     {
         comp->render(renderer, camera);
@@ -213,6 +272,7 @@ void LTSweet::render()
 void LTSweet::cleanup()
 {
     components.clear();
+    wires.clear();
 
     if (renderer != nullptr)
     {
