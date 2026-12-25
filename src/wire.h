@@ -36,6 +36,9 @@ public:
     // Associated electrical node ID (-1 = unassigned)
     int nodeId;
 
+    // If true, this wire jumps over other wires and will not form T-junctions
+    bool noJunction = false;
+
 private:
     Point2D start;
     Point2D end;

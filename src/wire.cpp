@@ -12,10 +12,14 @@ Wire::Wire(float startX, float startY, float endX, float endY)
 
 void Wire::render(SDL_Renderer* renderer, const Camera& camera) const
 {
-    // Highlighting color: Red if selected, Bright Green/Teal if unselected
+    // Highlighting color: Red if selected, Teal-Cyan if jump-over (noJunction), Bright Green if normal
     if (selected)
     {
         SDL_SetRenderDrawColor(renderer, 255, 85, 85, 255);
+    }
+    else if (noJunction)
+    {
+        SDL_SetRenderDrawColor(renderer, 60, 215, 210, 255);
     }
     else
     {
@@ -37,14 +41,6 @@ void Wire::render(SDL_Renderer* renderer, const Camera& camera) const
 
     // Segment 2: Vertical from Corner -> End
     SDL_RenderLine(renderer, scx, scy, s2x, s2y);
-
-    // Draw connection junction dots at endpoints
-    float dotSize = 6.0f;
-    SDL_FRect startDot = { s1x - dotSize / 2.0f, s1y - dotSize / 2.0f, dotSize, dotSize };
-    SDL_FRect endDot   = { s2x - dotSize / 2.0f, s2y - dotSize / 2.0f, dotSize, dotSize };
-
-    SDL_RenderFillRect(renderer, &startDot);
-    SDL_RenderFillRect(renderer, &endDot);
 }
 
 bool Wire::containsPoint(float worldX, float worldY, float tolerance) const

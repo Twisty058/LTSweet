@@ -5,6 +5,17 @@ project(LTSweet LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/third_party/imgui")
+
+set(IMGUI_SOURCES
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_sdlrenderer3.cpp
+)
+
 add_executable(LTSweet
     src/main.cpp
     src/ltsweet.cpp
@@ -17,13 +28,24 @@ add_executable(LTSweet
     src/component.h
     src/resistor.cpp
     src/resistor.h
-    src/capacitor.h
     src/capacitor.cpp
+    src/capacitor.h
+    src/extra_components.cpp
+    src/extra_components.h
     src/wire.cpp
     src/wire.h
+    src/simulator.cpp
+    src/simulator.h
+    src/schematic_io.cpp
+    src/schematic_io.h
+    ${IMGUI_SOURCES}
 )
+
 target_include_directories(LTSweet PRIVATE
+    "${CMAKE_SOURCE_DIR}/src"
     "${CMAKE_SOURCE_DIR}/SDL3/include"
+    "${IMGUI_DIR}"
+    "${IMGUI_DIR}/backends"
 )
 
 target_link_directories(LTSweet PRIVATE
@@ -33,3 +55,12 @@ target_link_directories(LTSweet PRIVATE
 target_link_libraries(LTSweet PRIVATE
     SDL3
 )
+
+# Copy SDL3.dll next to the executable after building on Windows
+if (WIN32)
+    add_custom_command(TARGET LTSweet POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/SDL3/bin/SDL3.dll"
+            "$<TARGET_FILE_DIR:LTSweet>/SDL3.dll"
+    )
+endif()
